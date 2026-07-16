@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finova — Trust Score Engine SIEM Dashboard</title>
+  <meta name="description" content="SIEM Dashboard powered by the real-time Trust Score Engine for Finova.">
+  
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <i class="ph ph-shield-check"></i>
+        </div>
+        <span class="brand-name">Finova</span>
+      </div>
+      
+      <ul class="nav-menu">
+        <li>
+          <a class="nav-item active" data-tab="dashboard">
+            <i class="ph ph-squares-four"></i>
+            <span>Overview</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" data-tab="risk-engine">
+            <i class="ph ph-gauge"></i>
+            <span>Risk Engine</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" data-tab="ai-fraud">
+            <i class="ph ph-brain"></i>
+            <span>AI Fraud Detection</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" data-tab="transactions">
+            <i class="ph ph-wallet"></i>
+            <span>Transactions</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" data-tab="incidents">
+            <i class="ph ph-warning-octagon"></i>
+            <span>Incidents Log</span>
+          </a>
+        </li>
+        <li class="nav-separator"></li>
+        <li>
+          <a class="nav-item" data-tab="soc-admin">
+            <i class="ph ph-cpu"></i>
+            <span>SOC Admin</span>
+          </a>
+        </li>
+      </ul>
+      
+      <div class="sidebar-footer">
+        <p>Security Operations Center</p>
+        <p style="margin-top: 4px; opacity: 0.6;">v1.0.0 (Pure Vanilla)</p>
+      </div>
+    </aside>
+    
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header Bar -->
+      <header class="top-header">
+        <div class="page-title-area">
+          <h2 id="current-tab-title">Security Overview</h2>
+        </div>
+        
+        <div class="header-actions">
+          <div class="session-selector-container">
+            <span class="session-selector-label">Active Session:</span>
+            <select class="session-dropdown" id="global-session-select">
+              <!-- Dynamically populated from JS -->
+            </select>
+          </div>
+          
+          <button class="btn btn-danger" id="quick-attack-btn">
+            <i class="ph ph-lightning"></i>
+            <span>Simulate Attack</span>
+          </button>
+        </div>
+      </header>
+      
+      <!-- Viewports -->
+      
+      <!-- 1. OVERVIEW VIEWPORT -->
+      <section class="viewport-panel active" id="dashboard-view">
+        <div class="dashboard-grid">
+          <div class="stats-card">
+            <div class="stats-info">
+              <span class="stats-label">Active Sessions</span>
+              <span class="stats-value" id="stats-active-sessions">4</span>
+            </div>
+            <div class="stats-icon-wrapper cyan">
+              <i class="ph ph-users-three"></i>
+            </div>
+          </div>
+          
+          <div class="stats-card">
+            <div class="stats-info">
+              <span class="stats-label">Avg. Trust Score</span>
+              <span class="stats-value" id="stats-avg-score">95</span>
+            </div>
+            <div class="stats-icon-wrapper green">
+              <i class="ph ph-gauge"></i>
+            </div>
+          </div>
+          
+          <div class="stats-card">
+            <div class="stats-info">
+              <span class="stats-label">Medium Alerts</span>
+              <span class="stats-value" id="stats-warnings">0</span>
+            </div>
+            <div class="stats-icon-wrapper orange">
+              <i class="ph ph-bell"></i>
+            </div>
+          </div>
+          
+          <div class="stats-card">
+            <div class="stats-info">
+              <span class="stats-label">Critical Blocks</span>
+              <span class="stats-value" id="stats-blocks">0</span>
+            </div>
+            <div class="stats-icon-wrapper red">
+              <i class="ph ph-prohibit-inset"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <i class="ph ph-users-three"></i>
+              <span>Live Monitored Customer Sessions</span>
+            </h3>
+            <button class="btn" id="add-normal-session-btn">
+              <i class="ph ph-plus"></i>
+              <span>Add Mock Session</span>
+            </button>
+          </div>
+          
+          <div class="siem-table-container">
+            <table class="siem-table">
+              <thead>
+                <tr>
+                  <th>Session ID</th>
+                  <th>Customer Name</th>
+                  <th>Device / OS</th>
+                  <th>Location</th>
+                  <th>IP Address</th>
+                  <th>Trust Score</th>
+                  <th>Risk Level</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="active-sessions-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 2. RISK ENGINE VIEWPORT -->
+      <section class="viewport-panel" id="risk-engine-view">
+        <div class="session-info-bar">
+          <div class="session-info-item">
+            <span class="session-info-title">Selected Session</span>
+            <span class="session-info-value" id="risk-session-id">-</span>
+          </div>
+          <div class="session-info-item">
+            <span class="session-info-title">Account Owner</span>
+            <span class="session-info-value" id="risk-session-owner">-</span>
+          </div>
+          <div class="session-info-item">
+            <span class="session-info-title">Device Fingerprint</span>
+            <span class="session-info-value" id="risk-session-device">-</span>
+          </div>
+          <div class="session-info-item">
+            <span class="session-info-title">IP / Location</span>
+            <span class="session-info-value" id="risk-session-network">-</span>
+          </div>
+        </div>
+        
+        <div class="risk-view-container">
+          
+          <!-- Gauge Card -->
+          <div class="glass-panel" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+            <div class="panel-header" style="width: 100%;">
+              <h3 class="panel-title">Score Gauge</h3>
+            </div>
+            
+            <div class="gauge-wrapper">
+              <div class="gauge-svg-container">
+                <svg width="220" height="220" viewBox="0 0 220 220">
+                  <circle class="gauge-back-circle" cx="110" cy="110" r="95"></circle>
+                  <circle class="gauge-progress-circle" id="gauge-ring" cx="110" cy="110" r="95" stroke-dasharray="596.9" stroke-dashoffset="596.9"></circle>
+                </svg>
+                <div class="gauge-text">
+                  <span class="gauge-score" id="gauge-score-value">95</span>
+                  <span class="gauge-label">Score</span>
+                </div>
+              </div>
+              
+              <div class="score-badge trusted" id="gauge-decision-badge">Approved</div>
+            </div>
+            
+            <div class="actions-panel-wrapper" style="margin-top: 24px; width: 100%; justify-content: center;">
+              <button class="btn btn-danger btn-block" id="risk-simulate-attack-btn" style="width: 100%;">
+                <i class="ph ph-lightning"></i>
+                <span>Simulate Session Attack</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Timeline Card -->
+          <div class="glass-panel timeline-card">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <i class="ph ph-clock-counter-clockwise"></i>
+                <span>Session Decay Timeline (Context Stack)</span>
+              </h3>
+            </div>
+            
+            <div class="timeline-list" id="risk-timeline-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Parameter Tuner Card -->
+        <div class="glass-panel" style="margin-top: 24px;">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <i class="ph ph-sliders"></i>
+              <span>Trust Scoring Parameter Tuner (Data-Driven Rules)</span>
+            </h3>
+            <button class="btn btn-primary btn-sm" id="reset-rules-btn">
+              <span>Reset Defaults</span>
+            </button>
+          </div>
+          
+          <div class="tuner-grid">
+            <div class="tuner-column">
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span class="slider-name">Baseline Trusted Starting Score</span>
+                  <span class="slider-val" id="val-rule-baseline">95</span>
+                </div>
+                <input type="range" class="range-input" id="slider-rule-baseline" min="50" max="100" value="95">
+              </div>
+              
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span class="slider-name">Unrecognized Device Penalty</span>
+                  <span class="slider-val" id="val-rule-device">-15</span>
+                </div>
+                <input type="range" class="range-input" id="slider-rule-device" min="-50" max="0" value="-15">
+              </div>
+              
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span class="slider-name">Password Reset Penalty</span>
+                  <span class="slider-val" id="val-rule-password">-15</span>
+                </div>
+                <input type="range" class="range-input" id="slider-rule-password" min="-50" max="0" value="-15">
+              </div>
+              
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span class="slider-name">New Beneficiary Added Penalty</span>
+                  <span class="slider-val" id="val-rule-beneficiary">-15</span>
+                </div>
+                <input type="range" class="range-input" id="slider-rule-beneficiary" min="-50" max="0" value="-15">
+              </div>
+            </div>
+            
+            <div class="tuner-column">
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span class="slider-name">Transaction Limit Threshold (₹)</span>
+                  <span class="slider-val" id="val-rule-threshold">2,00,000</span>
+                </div>
+                <input type="range" class="range-input" id="slider-rule-threshold" min="50000" max="1000000" step="50000" value="200000">
+              </div>
+              
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span class="slider-name">Large Transaction Penalty (0 Anomalies)</span>
+                  <span class="slider-val" id="val-rule-large-0">-5</span>
+                </div>
+                <input type="range" class="range-input" id="slider-rule-large-0" min="-25" max="0" value="-5">
+              </div>
+              
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span class="slider-name">Large Transaction Penalty (3+ Anomalies)</span>
+                  <span class="slider-val" id="val-rule-large-3">-25</span>
+                </div>
+                <input type="range" class="range-input" id="slider-rule-large-3" min="-60" max="-10" value="-25">
+              </div>
+              
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span class="slider-name">Step-up Challenge Threshold</span>
+                  <span class="slider-val" id="val-rule-challenge">70</span>
+                </div>
+                <input type="range" class="range-input" id="slider-rule-challenge" min="40" max="90" value="70">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 3. AI FRAUD DETECTION VIEWPORT -->
+      <section class="viewport-panel" id="ai-fraud-view">
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <i class="ph ph-brain"></i>
+              <span>AI Fraud Detection Analysis Engine</span>
+            </h3>
+          </div>
+          
+          <div class="ai-layout">
+            <div class="ai-details-panel">
+              <div class="ai-meta-grid">
+                <div class="ai-meta-box">
+                  <span class="ai-meta-title">Fraud Probability</span>
+                  <span class="ai-meta-value red" id="ai-fraud-prob">0%</span>
+                </div>
+                <div class="ai-meta-box">
+                  <span class="ai-meta-title">AI Engine Confidence</span>
+                  <span class="ai-meta-value" id="ai-confidence">0%</span>
+                </div>
+              </div>
+              
+              <div class="ai-narrative-box">
+                <h4 class="ai-narrative-title">
+                  <i class="ph ph-sparkle"></i>
+                  <span>Explain Why (Natural Language Report)</span>
+                </h4>
+                <p class="ai-narrative-content" id="ai-explanation-text">
+                  Please select an active session to analyze.
+                </p>
+              </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="ai-action-box approve" id="ai-decision-card">
+                <span class="ai-action-title">AI Decision</span>
+                <span class="ai-action-value" id="ai-decision-val">APPROVE</span>
+              </div>
+              
+              <div class="glass-panel" style="margin-bottom: 0; padding: 20px;">
+                <h4 style="font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; margin-bottom: 12px;">Recommended Analyst Action</h4>
+                <p id="ai-rec-action-text" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+                  No action required. The session exhibits low fraud signatures.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 4. TRANSACTIONS VIEWPORT -->
+      <section class="viewport-panel" id="transactions-view">
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <i class="ph ph-wallet"></i>
+              <span>Transaction Monitoring Log</span>
+            </h3>
+          </div>
+          
+          <div class="siem-table-container">
+            <table class="siem-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Transaction ID</th>
+                  <th>Session ID</th>
+                  <th>Customer Name</th>
+                  <th>Amount</th>
+                  <th>Risk Score</th>
+                  <th>AI Decision</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 5. INCIDENTS VIEWPORT -->
+      <section class="viewport-panel" id="incidents-view">
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <i class="ph ph-warning-octagon"></i>
+              <span>Active Security Incidents</span>
+            </h3>
+          </div>
+          
+          <div class="incidents-list" id="incidents-container">
+            <!-- Dynamically populated -->
+            <p class="empty-feed-text">No security incidents open. The system is operating securely.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SOC ADMIN VIEWPORT -->
+      <section class="viewport-panel" id="soc-admin-view">
+        <div class="soc-admin-grid">
+
+          <!-- Ollama LLM Configuration -->
+          <div class="glass-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <i class="ph ph-cpu"></i>
+                <span>Local AI Engine (Ollama)</span>
+              </h3>
+              <div class="config-status" id="ollama-status-indicator">
+                <span class="status-dot disconnected"></span>
+                <span class="status-text">Disconnected</span>
+              </div>
+            </div>
+
+            <p class="admin-section-desc">Connect the AI Security Copilot to a locally-running Ollama LLM instance. This is a <strong>bank analyst / SOC manager tool</strong> — it gives the copilot full awareness of live session telemetry, trust scores, alerts, and scoring rules so it can answer deep investigative questions.</p>
+
+            <div class="admin-form">
+              <div class="admin-form-row">
+                <label for="ollama-host">Ollama API Host</label>
+                <div class="admin-input-group">
+                  <input type="text" id="ollama-host" value="http://localhost:11434" placeholder="http://localhost:11434">
+                  <button class="btn" id="ollama-refresh-btn">
+                    <i class="ph ph-arrows-clockwise"></i>
+                    <span>Test & Refresh Models</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="admin-form-row">
+                <label for="ollama-model">Active LLM Model</label>
+                <select id="ollama-model">
+                  <option value="llama3">llama3</option>
+                  <option value="gemma">gemma</option>
+                  <option value="mistral">mistral</option>
+                </select>
+              </div>
+
+              <div class="admin-form-row align-center">
+                <label>Enable Ollama Copilot</label>
+                <div class="admin-toggle-row">
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="ollama-toggle">
+                    <span class="toggle-slider"></span>
+                  </label>
+                  <span class="admin-toggle-hint" id="ollama-toggle-hint">AI Copilot is using rule-based mock responses</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Setup Guide -->
+          <div class="glass-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <i class="ph ph-book-open"></i>
+                <span>Setup Guide for Analysts</span>
+              </h3>
+            </div>
+            <div class="admin-guide">
+              <div class="guide-step">
+                <span class="guide-step-num">1</span>
+                <div>
+                  <strong>Install Ollama</strong>
+                  <p>Download and install from <a href="https://ollama.ai" target="_blank">ollama.ai</a></p>
+                </div>
+              </div>
+              <div class="guide-step">
+                <span class="guide-step-num">2</span>
+                <div>
+                  <strong>Enable CORS (Windows)</strong>
+                  <p>Open Command Prompt and run:</p>
+                  <code class="guide-code">set OLLAMA_ORIGINS=*<br>ollama serve</code>
+                </div>
+              </div>
+              <div class="guide-step">
+                <span class="guide-step-num">3</span>
+                <div>
+                  <strong>Pull a Model</strong>
+                  <p>In a new terminal window:</p>
+                  <code class="guide-code">ollama pull llama3</code>
+                </div>
+              </div>
+              <div class="guide-step">
+                <span class="guide-step-num">4</span>
+                <div>
+                  <strong>Connect Here</strong>
+                  <p>Click <em>Test &amp; Refresh Models</em>, select your model, and enable the Ollama Copilot toggle above.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+      
+    </main>
+    
+    <!-- Real-Time Alerts Pane (Right Sidebar) -->
+    <aside class="alerts-pane">
+      <div class="alerts-pane-header">
+        <h3 class="alerts-pane-title">
+          <i class="ph ph-bell-ringing"></i>
+          <span>Alerts Feed</span>
+        </h3>
+        <span class="alerts-pane-badge" id="alerts-count-badge">0</span>
+      </div>
+      
+      <div class="alerts-feed" id="alerts-feed-container">
+        <!-- Dynamically populated with slide-in alerts -->
+        <p class="empty-feed-text">Listening for risk indicators...</p>
+      </div>
+    </aside>
+    
+  </div>
+  
+  <!-- AI Chatbot Floating Widget -->
+  <div class="chatbot-widget-container">
+    <button class="chatbot-toggle-btn" id="chatbot-toggle">
+      <i class="ph ph-chat-centered-dots"></i>
+    </button>
+    
+    <div class="chatbot-panel" id="chatbot-panel">
+      <div class="chatbot-header">
+        <div class="chatbot-avatar">
+          <i class="ph ph-sparkle"></i>
+        </div>
+        <div class="chatbot-title-info">
+          <span class="chatbot-name">SOC Analyst Copilot</span>
+          <span class="chatbot-status">Secure Connection</span>
+        </div>
+      </div>
+      
+      <div class="chatbot-body" id="chatbot-message-container">
+        <div class="chat-bubble bot">
+          Welcome, SOC Analyst. I am the **Finova Security Copilot**.
+          <br><br>
+          I have full administrative access to all real-time session telemetry, active scoring rules, and customer transaction logs. Ask me to:
+          <ul>
+            <li>*"List recent transactions by Rahul Verma"*</li>
+            <li>*"Why was session SES-802 blocked?"*</li>
+            <li>*"What is the risk score for session SES-801?"*</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="chatbot-footer">
+        <input type="text" class="chat-input" id="chatbot-input" placeholder="Ask about transaction risk...">
+        <button class="chat-send-btn" id="chatbot-send-btn">
+          <i class="ph ph-paper-plane-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- JavaScript Files -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
