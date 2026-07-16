@@ -1,0 +1,14 @@
+{
+  "name": "finova",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finova SIEM dashboard ready for GitHub Pages deployment",
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0"
+  }
+}
